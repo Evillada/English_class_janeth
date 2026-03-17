@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
-    CRON_SECRET: process.env.CRON_SECRET ?? 'english-classes-cron-2026',
+    // CRON_SECRET: no default; set in Vercel so cron endpoint is protected
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? 'placeholder',
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET ?? 'placeholder',
     GOOGLE_REDIRECT_URI:

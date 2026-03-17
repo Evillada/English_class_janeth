@@ -6,13 +6,13 @@
     "packageManager": "pnpm@>=10.0.0"
   },
   "scripts": {
-    "dev": "next dev --webpack -H 0.0.0.0 -p 3000",
-    "build": "next build --webpack",
+    "dev": "next dev -H 0.0.0.0 -p 3000",
+    "build": "next build",
     "build:turbo": "next build",
     "start": "next start",
     "lint": "next lint",
     "preinstall": "node -e \"if(process.env.npm_execpath&&!process.env.npm_execpath.includes('pnpm')){throw new Error('Este proyecto usa solo pnpm. Ejecuta: pnpm install')}\"",
-    "postinstall": "prisma generate",
+    "postinstall": "node scripts/prisma-generate.js",
     "db:test": "node scripts/test-conn.js",
     "db:users": "node scripts/list-users.js",
     "db:studio": "prisma studio",

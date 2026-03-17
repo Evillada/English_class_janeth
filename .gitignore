@@ -33,6 +33,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# local backup (SQL, docs) – not for GitHub
+_local-backup/
+
 # env files (can opt-in for committing if needed)
 .env*
 

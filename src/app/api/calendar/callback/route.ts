@@ -7,6 +7,8 @@ export async function GET(req: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.redirect(new URL('/login', req.url))
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  if (profile?.role !== 'ADMIN') return NextResponse.redirect(new URL('/portal', req.url))
 
   const code = req.nextUrl.searchParams.get('code')
   if (!code) return NextResponse.redirect(new URL('/admin/settings/integrations?error=no_code', req.url))
