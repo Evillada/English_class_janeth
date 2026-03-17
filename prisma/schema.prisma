@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  GUARDIAN
+}
+
+enum Level {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum AttendanceStatus {
+  SCHEDULED
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  PENDING
+  PAID
+  OVERDUE
+  VOID
+}
+
+enum PaymentMethod {
+  CASH
+  TRANSFER
+  CARD
+  OTHER
+}
+
+model Profile {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  role       Role     @default(GUARDIAN)
+  full_name  String
+  phone      String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  students              Student[]
+  google_calendar_token GoogleCalendarToken?
+
+  @@map("profiles")
+}
+
+model PricingPlan {
+  id                String   @id @default(uuid())
+  name              String
+  price_per_class   Float
+  classes_per_month Int?
+  description       String?
+  is_active         Boolean  @default(true)
+  created_at        DateTime @default(now())
+
+  students Student[]
+
+  @@map("pricing_plans")
+}
+
+model Student {
+  id        String  @id @default(uuid())
+  parent_id String?
+  plan_id   String?
+  full_name String
+  age       Int?
+  level     Level   @default(BEGINNER)
+  notes     String?
+  is_active Boolean @default(true)
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  parent Profile?     @relation(fields: [parent_id], references: [id])
+  plan   PricingPlan? @relation(fields: [plan_id], references: [id])
+
+  classes  ClassSession[]
+  invoices Invoice[]
+
+  @@map("students")
+}
+
+model ClassSession {
+  id               String           @id @default(uuid())
+  student_id       String
+  scheduled_at     DateTime
+  duration_minutes Int              @default(60)
+  status           AttendanceStatus @default(SCHEDULED)
+  is_billable      Boolean          @default(true)
+  topic            String?
+  notes            String?
+  google_event_id  String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  student       Student       @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  invoice_items InvoiceItem[]
+
+  @@map("class_sessions")
+}
+
+model Invoice {
+  id             String        @id @default(uuid())
+  invoice_number String        @unique
+  student_id     String
+  period_start   DateTime
+  period_end     DateTime
+  subtotal       Float         @default(0)
+  total          Float         @default(0)
+  status         InvoiceStatus @default(DRAFT)
+  due_date       DateTime
+  pdf_url        String?
+  notes          String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  student  Student       @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  items    InvoiceItem[]
+  payments Payment[]
+
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          String  @id @default(uuid())
+  invoice_id  String
+  class_id    String?
+  description String
+  quantity    Int     @default(1)
+  unit_price  Float
+  total       Float
+
+  invoice Invoice       @relation(fields: [invoice_id], references: [id], onDelete: Cascade)
+  class   ClassSession? @relation(fields: [class_id], references: [id])
+
+  @@map("invoice_items")
+}
+
+model Payment {
+  id         String        @id @default(uuid())
+  invoice_id String
+  paid_at    DateTime      @default(now())
+  amount     Float
+  method     PaymentMethod @default(TRANSFER)
+  reference  String?
+  notes      String?
+
+  invoice Invoice @relation(fields: [invoice_id], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model ExpenseCategory {
+  id   String  @id @default(uuid())
+  name String
+  icon String?
+
+  expenses Expense[]
+
+  @@map("expense_categories")
+}
+
+model Expense {
+  id          String   @id @default(uuid())
+  category_id String?
+  amount      Float
+  description String
+  date        DateTime @default(now())
+  receipt_url String?
+
+  created_at DateTime @default(now())
+
+  category ExpenseCategory? @relation(fields: [category_id], references: [id])
+
+  @@map("expenses")
+}
+
+model AppSettings {
+  id               String  @id @default(uuid())
+  monthly_goal     Float   @default(0)
+  currency         String  @default("COP")
+  timezone         String  @default("America/Bogota")
+  invoice_due_days Int     @default(15)
+  business_name    String  @default("English Classes")
+  business_email   String?
+  business_phone   String?
+  logo_url         String?
+
+  updated_at DateTime @updatedAt
+
+  @@map("app_settings")
+}
+
+model GoogleCalendarToken {
+  id            String @id @default(uuid())
+  admin_id      String @unique
+  access_token  String
+  refresh_token String
+  expiry_date   BigInt
+  calendar_id   String @default("primary")
+  scope         String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  admin Profile @relation(fields: [admin_id], references: [id], onDelete: Cascade)
+
+  @@map("google_calendar_tokens")
+}
